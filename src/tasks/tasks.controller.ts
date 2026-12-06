@@ -13,6 +13,7 @@ import {
 import { TasksService } from './tasks.service';
 import { CreateTaskDto } from './dto/create-task.dto/create-task.dto.ts';
 import { UpdateTaskDto } from './dto/upadate-task.dto/upadate-task.dto';
+import { FindTasksDto } from './dto/find-tasks.dto';
 
 @Controller('tasks')
 export class TasksController {
@@ -21,9 +22,10 @@ export class TasksController {
   @Get()
   findAll(
     @Query('page', new DefaultValuePipe(1), ParseIntPipe) page: number,
-    @Query('limit', new DefaultValuePipe(5), ParseIntPipe) limit: number
+    @Query('limit', new DefaultValuePipe(5), ParseIntPipe) limit: number,
+    @Query() filters: FindTasksDto,
   ) {
-    return this.tasksServices.findAll(page, limit);
+    return this.tasksServices.findAll(page, limit, filters);
   }
 
   @Get('concluidas')

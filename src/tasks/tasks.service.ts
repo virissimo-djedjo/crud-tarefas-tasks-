@@ -5,6 +5,7 @@ import { Task } from './models/task.model.js';
 import { InjectModel } from '@nestjs/sequelize';
 import { User } from '../users/models/user.model.js';
 import { Op } from 'sequelize';
+import { FindTasksDto } from './dto/find-tasks.dto.js';
 
 @Injectable()
 export class TasksService {
@@ -13,10 +14,17 @@ export class TasksService {
     @InjectModel(User) private readonly userModel: typeof User,
   ) {}
 
-  async findAll(page: number, limit: number) {
+  async findAll(page: number, limit: number, filters: FindTasksDto) {
     const offset = (page - 1) * limit;
 
+    const where: any = {};
+
+    if(filters.completed !== undefined){
+      where.completed = filters.completed;
+    }
+
     const { count, rows } = await this.taskModel.findAndCountAll({
+      where,
       include: [User],
       order: [['id', 'ASC']],
       limit,

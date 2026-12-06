@@ -1,6 +1,4 @@
 import { Module } from '@nestjs/common';
-import { AppController } from './app.controller';
-import { AppService } from './app.service';
 import { TasksModule } from './tasks/tasks.module';
 import { ConfigModule, ConfigService } from "@nestjs/config";
 import { SequelizeModule } from '@nestjs/sequelize';
@@ -26,7 +24,5 @@ import { usersModule } from './users/users.module';
     }),
   
   TasksModule, usersModule],
-  controllers: [AppController],
-  providers: [AppService],
 })
 export class AppModule {}
