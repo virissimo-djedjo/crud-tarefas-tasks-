@@ -1,0 +1,62 @@
+
+services:
+  nestjs:
+    build: .
+    image: crud-tarefas-api:1.0
+    container_name: meu-nestjs
+    ports:
+      - "127.0.0.1:8080:3000"
+    env_file:
+      - .env
+    volumes:
+      - .:/app
+      - dependencias:/app/node_modules
+    depends_on:
+      postgres:
+        condition: service_healthy
+    networks:
+      - rede_app
+
+  postgres:
+    image: postgres:17
+    container_name: meu-postgres
+    environment:
+      POSTGRES_USER: ${DB_USER}
+      POSTGRES_PASSWORD: ${DB_PASSWORD}
+      POSTGRES_DB: ${DB_NAME}
+    ports:
+      - "127.0.0.1:5433:5432"
+    volumes:
+      - dados_postgres:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U $$POSTGRES_USER -d $$POSTGRES_DB"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+    networks:
+      - rede_app
+
+  pgadmin:
+    image: dpage/pgadmin4:9
+    container_name: meu-pgadmin
+    environment:
+      PGADMIN_DEFAULT_EMAIL: ${PGADMIN_EMAIL}
+      PGADMIN_DEFAULT_PASSWORD: ${PGADMIN_PASSWORD}
+    ports:
+      - "127.0.0.1:5050:80"
+    volumes:
+      - dados_pgadmin:/var/lib/pgadmin
+    depends_on:
+      postgres:
+        condition: service_healthy
+    networks:
+      - rede_app
+
+volumes:
+  dados_postgres:
+  dados_pgadmin:
+  dependencias:
+
+networks:
+  rede_app:
+    driver: bridge
