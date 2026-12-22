@@ -1,8 +1,9 @@
 
 services:
   nestjs:
-    build: .
-    image: crud-tarefas-api:1.0
+    build:
+      context: .
+      dockerfile: Dockerfile.dev
     container_name: meu-nestjs
     ports:
       - "127.0.0.1:8080:3000"
@@ -49,6 +50,19 @@ services:
     depends_on:
       postgres:
         condition: service_healthy
+    networks:
+      - rede_app
+  
+  nginx:
+    image: nginx:stable-alpine
+    container_name: meu-nginx
+    ports:
+      - "127.0.0.1:80:80"
+    volumes:
+      - ./nginx/default.conf:/etc/nginx/conf.d/default.conf:ro
+    restart: unless-stopped
+    depends_on:
+      - nestjs
     networks:
       - rede_app
 
